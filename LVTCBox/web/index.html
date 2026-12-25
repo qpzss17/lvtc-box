@@ -77,8 +77,7 @@
           <label class="switch"><input type="checkbox" id="focus-push"><span></span></label>
         </div>
         <div class="tiny" style="margin-top:14px;text-align:left;width:100%">
-          iOS 不允许 App 自己退出，所以到点只能弹通知 + 震动；把手机扣在桌上就好。
-          计时用系统本地通知做兜底，App 被划掉也照样会提醒。
+          到点会弹通知 + 震动，并记一笔今天的专注；计时用系统本地通知做兜底，App 被划掉也照样会提醒。
         </div>
       </div>
     </div>
@@ -124,7 +123,7 @@
     <div class="hero">
       <div class="date">设置</div>
       <h1>我的盒子</h1>
-      <div class="sub" id="me-version">v1.0.0</div>
+      <div class="sub" id="me-version">v1.0.1</div>
     </div>
 
     <div class="card">
@@ -193,10 +192,22 @@
 
   <!-- 底部导航 -->
   <nav class="tabbar">
-    <div class="tab on" data-page="home"><span class="ti">▦</span><span>首页</span></div>
-    <div class="tab" data-page="focus"><span class="ti">◷</span><span>专注</span></div>
-    <div class="tab" data-page="todo"><span class="ti">✓</span><span>待办</span></div>
-    <div class="tab" data-page="me"><span class="ti">☰</span><span>我的</span></div>
+    <div class="tab on" data-page="home">
+      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.4v-6H9.4v6H5a1 1 0 0 1-1-1z"/></svg></span>
+      <span>首页</span>
+    </div>
+    <div class="tab" data-page="focus">
+      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.2" r="7.8"/><path d="M12 9.2v4.2l2.6 2"/><path d="M9.2 2.6h5.6"/></svg></span>
+      <span>专注</span>
+    </div>
+    <div class="tab" data-page="todo">
+      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.6l5 5L19.8 6.8"/></svg></span>
+      <span>待办</span>
+    </div>
+    <div class="tab" data-page="me">
+      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4"/><path d="M4.2 20.8c1.2-4 4.3-6 7.8-6s6.6 2 7.8 6"/></svg></span>
+      <span>我的</span>
+    </div>
   </nav>
 </div>
 
