@@ -1,0 +1,27 @@
+{
+  "port": 8787,
+  "token": "换成你自己的随机字符串",
+  "allow_origins": "*",
+  "send": {
+    "mode": "cmd",
+    "default_session": "",
+    "cmd": {
+      "args": ["python", "C:\\apps\\QQBot\\push_text.py", "{text}"]
+    },
+    "http": {
+      "url": "http://127.0.0.1:6199/api/v1/im/message",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer 换成 AstrBot 的 token"
+      },
+      "body_template": {
+        "session": "{session}",
+        "message": "{text}"
+      }
+    }
+  },
+  "timetable": {
+    "seed_url": "https://qpzss17.github.io/kebiao/seed.js",
+    "cache_seconds": 600
+  }
+}

@@ -1,0 +1,86 @@
+name: build-unsigned-ipa
+
+# 在 GitHub 的 macOS 机器上编译出「未签名 IPA」，下回来用 Sideloadly / AltStore 自签即可。
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 检查内嵌 H5 是否齐全
+        run: |
+          set -e
+          test -f project.yml
+          test -f LVTCBox/LVTCBoxApp.swift
+          test -f LVTCBox/web/index.html
+          test -f LVTCBox/web/app.js
+          test -f LVTCBox/web/native.js
+          test -f LVTCBox/web/style.css
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate
+
+      - name: 归档（关闭签名）
+        run: |
+          set -e
+          xcodebuild archive \
+            -project LVTCBox.xcodeproj \
+            -scheme LVTCBox \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/LVTCBox.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: 打包成未签名 IPA
+        run: |
+          set -e
+          mkdir -p build/Payload
+          cp -R "build/LVTCBox.xcarchive/Products/Applications/LVTCBox.app" build/Payload/
+          cd build
+          zip -qry LVTCBox-unsigned.ipa Payload
+
+      - name: 校验产物
+        run: |
+          set -e
+          APP="build/Payload/LVTCBox.app"
+          test -f "build/LVTCBox-unsigned.ipa"
+          test -f "$APP/LVTCBox"
+          test -f "$APP/web/index.html"
+          test -f "$APP/web/app.js"
+          test ! -d "$APP/_CodeSignature"
+          test ! -f "$APP/embedded.mobileprovision"
+          file "$APP/LVTCBox"
+          plutil -p "$APP/Info.plist" | grep -E "CFBundleDisplayName|CFBundleIdentifier|CFBundleShortVersionString"
+          echo "SHA256:"
+          shasum -a 256 "build/LVTCBox-unsigned.ipa"
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: lvtc-box-unsigned-ipa
+          path: build/LVTCBox-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 打 tag 时顺便发 Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/LVTCBox-unsigned.ipa

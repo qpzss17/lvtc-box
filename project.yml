@@ -1,0 +1,51 @@
+name: LVTCBox
+options:
+  bundleIdPrefix: com.lvtc.box
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGN_IDENTITY: ""
+
+targets:
+  LVTCBox:
+    type: application
+    platform: iOS
+    sources:
+      - path: LVTCBox
+        excludes:
+          - Info.plist
+          - web
+      - path: LVTCBox/web
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lvtc.box.selfsign
+        PRODUCT_NAME: LVTCBox
+        INFOPLIST_FILE: LVTCBox/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+        SWIFT_OPTIMIZATION_LEVEL: "-O"
+
+schemes:
+  LVTCBox:
+    build:
+      targets:
+        LVTCBox: all
+    archive:
+      config: Release
+    run:
+      config: Debug

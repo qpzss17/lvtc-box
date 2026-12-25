@@ -1,0 +1,19 @@
+# Xcode / 构建产物
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+LVTCBox.xcodeproj/
+
+# 桥接服务的本地配置（含令牌，别提交）
+server/config.json
+server/config.local.json
+
+# 系统
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

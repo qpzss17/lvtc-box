@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#071421">
+<title>柳职盒子</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- 首页 -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="date" id="hero-date"></div>
+      <h1 id="hero-greet">同学，你好</h1>
+      <div class="sub" id="hero-sub">盒子已就位</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">今日课程 <span class="link" id="btn-today-refresh">刷新</span></div>
+      <div id="today-list" class="muted">还没接上课表数据。</div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost grow" id="btn-open-timetable">打开课表</button>
+        <button class="btn ghost grow" id="btn-sync-timetable">从机器人取</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">快捷入口 <span class="link" id="btn-entry-edit">编辑</span></div>
+      <div class="grid" id="entry-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        机器人
+        <span class="pill" id="bot-pill"><span class="dot"></span><span id="bot-pill-text">未配置</span></span>
+      </div>
+      <div class="muted" id="bot-summary">在「我的」里填上电脑上桥接服务的地址，App 里的提醒就能同步推到 QQ。</div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost grow" id="btn-bot-check">检查连接</button>
+        <button class="btn ghost grow" id="btn-bot-test">发测试消息</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 专注 -->
+  <section class="page" id="page-focus">
+    <div class="hero">
+      <div class="date">专注模式</div>
+      <h1>把手机放下</h1>
+      <div class="sub">计时期间静默，到点弹通知，并可选推一条消息到 QQ</div>
+    </div>
+
+    <div class="card">
+      <div class="focus-wrap">
+        <div class="ring" id="ring">
+          <div class="inner">
+            <div class="clock" id="clock">02:00:00</div>
+            <div class="state" id="focus-state">未开始</div>
+          </div>
+        </div>
+        <div class="presets" id="presets">
+          <button class="chip" data-min="25">25 分钟</button>
+          <button class="chip" data-min="45">45 分钟</button>
+          <button class="chip" data-min="60">60 分钟</button>
+          <button class="chip on" data-min="120">120 分钟</button>
+        </div>
+        <div class="row" style="margin-top:16px;width:100%">
+          <button class="btn grow" id="btn-focus-start">开始专注</button>
+          <button class="btn ghost" id="btn-focus-cancel">取消</button>
+        </div>
+        <div class="row between" style="margin-top:16px;width:100%">
+          <span class="muted">结束时推送到 QQ</span>
+          <label class="switch"><input type="checkbox" id="focus-push"><span></span></label>
+        </div>
+        <div class="tiny" style="margin-top:14px;text-align:left;width:100%">
+          iOS 不允许 App 自己退出，所以到点只能弹通知 + 震动；把手机扣在桌上就好。
+          计时用系统本地通知做兜底，App 被划掉也照样会提醒。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">今天已专注</div>
+      <div class="muted" id="focus-total">还没有记录。</div>
+    </div>
+  </section>
+
+  <!-- 待办 -->
+  <section class="page" id="page-todo">
+    <div class="hero">
+      <div class="date">待办与提醒</div>
+      <h1>别忘了这些</h1>
+      <div class="sub">提醒走本地通知，不需要服务器</div>
+    </div>
+
+    <div class="card">
+      <input class="input" id="todo-input" placeholder="比如：交机械制图作业" maxlength="60">
+      <div class="row" style="margin-top:10px">
+        <select class="select grow" id="todo-when">
+          <option value="0">不提醒</option>
+          <option value="10">10 分钟后</option>
+          <option value="30">30 分钟后</option>
+          <option value="60">1 小时后</option>
+          <option value="180">3 小时后</option>
+          <option value="600">10 小时后</option>
+          <option value="tomorrow">明天 8:00</option>
+        </select>
+        <button class="btn" id="btn-todo-add">添加</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">清单 <span class="link" id="btn-todo-clear">清空已完成</span></div>
+      <div id="todo-list" class="muted">还没有待办。</div>
+    </div>
+  </section>
+
+  <!-- 我的 -->
+  <section class="page" id="page-me">
+    <div class="hero">
+      <div class="date">设置</div>
+      <h1>我的盒子</h1>
+      <div class="sub" id="me-version">v1.0.0</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">基本信息</div>
+      <div class="field">
+        <label>昵称</label>
+        <input class="input" id="set-nickname" placeholder="显示在首页问候里">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>课表地址（PWA）</label>
+        <input class="input" id="set-timetable" placeholder="https://qpzss17.github.io/kebiao/">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">QQ 机器人桥接</div>
+      <div class="field">
+        <label>桥接地址</label>
+        <input class="input" id="set-bridge" placeholder="http://192.168.1.10:8787">
+        <div class="hint">电脑上运行 server/bot_bridge.py 后，填这台电脑的局域网地址。手机和电脑要在同一个 Wi-Fi。</div>
+      </div>
+      <div class="field">
+        <label>访问令牌</label>
+        <input class="input" id="set-token" placeholder="config.json 里的 token">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>推送目标（可选）</label>
+        <input class="input" id="set-session" placeholder="比如 QQ 群号 / 私聊 QQ，留空用桥接默认值">
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost grow" id="btn-save-bridge">保存</button>
+        <button class="btn ghost grow" id="btn-check-bridge">测试连接</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">自定义入口</div>
+      <div id="custom-list"></div>
+      <div class="row" style="margin-top:12px">
+        <input class="input" id="custom-name" placeholder="名称" style="flex:0 0 34%">
+        <input class="input grow" id="custom-url" placeholder="https://...">
+      </div>
+      <button class="btn ghost block" id="btn-custom-add" style="margin-top:10px">添加到首页</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">通知</div>
+      <div class="row between">
+        <span class="muted">允许弹通知</span>
+        <button class="btn ghost" id="btn-notify-permission">申请权限</button>
+      </div>
+      <div class="row between" style="margin-top:12px">
+        <span class="muted">待触发的提醒</span>
+        <span class="muted" id="pending-count">0 条</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">维护</div>
+      <button class="btn ghost block" id="btn-reset">清空本机数据</button>
+      <div class="tiny" style="margin-top:12px">
+        自签安装的 App 到期后需要重新签名；重签会保留数据，除非你删掉 App 或者点上面这个按钮。
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <div class="tab on" data-page="home"><span class="ti">▦</span><span>首页</span></div>
+    <div class="tab" data-page="focus"><span class="ti">◷</span><span>专注</span></div>
+    <div class="tab" data-page="todo"><span class="ti">✓</span><span>待办</span></div>
+    <div class="tab" data-page="me"><span class="ti">☰</span><span>我的</span></div>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script src="native.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
