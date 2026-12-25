@@ -7,41 +7,39 @@
   python push_text.py "测试消息"
   python push_text.py --dry-run "只打印不发送"
 
-⚠️ 第一次用之前先改下面的 SEND 配置：
-  最省事的做法是把 C:\\apps\\QQBot\\class_reminder.py 里已经在用的推送函数复制过来，
-  粘到 send_via_bot() 里面，把 text 传给它就行 —— 那段代码在你机器上本来就是通的。
+默认直接复用本机 QQ 机器人现成的 C:\\apps\\QQBot\\qq_push.py
+（它读 push_config.json，POST 到 AstrBot 的 /api/v1/im/messages）。
+想换别的通道，改下面的 QQ_PUSH 路径，或把 send_via_bot() 换成自己的实现。
 """
 
-import json
+import os
+import subprocess
 import sys
-import urllib.request
 
 # ------------------------------------------------------------------ 改这里
-SEND = {
-    # AstrBot 的 HTTP 接口地址：以你 class_reminder.py 里实际用的为准
-    "url": "http://127.0.0.1:6199/api/v1/im/message",
-    "token": "",            # 如果 AstrBot 开了鉴权，填在这里
-    "session": "",          # 推给哪个群 / 哪个 QQ，按 AstrBot 的 session 写法填
-}
+QQ_PUSH = r"C:\apps\QQBot\qq_push.py"   # 本机 QQ 机器人推送脚本（python qq_push.py "消息" → OK / FAIL）
 # ------------------------------------------------------------------
 
 
 def send_via_bot(text: str) -> str:
     """返回服务端响应文本；失败时抛出异常"""
-
-    # ==== 想用现成代码的话，把下面整段换成你 class_reminder.py 里的推送函数 ====
-    # 例如：
-    #   from class_reminder import push_qq
-    #   push_qq(text)
-    #   return "ok"
-
-    body = json.dumps({"session": SEND["session"], "message": text}, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(SEND["url"], data=body, method="POST")
-    request.add_header("Content-Type", "application/json")
-    if SEND["token"]:
-        request.add_header("Authorization", "Bearer " + SEND["token"])
-    with urllib.request.urlopen(request, timeout=20) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+    if not os.path.exists(QQ_PUSH):
+        raise FileNotFoundError(
+            "找不到 %s —— 把 QQ_PUSH 改成你本机 QQ 机器人的推送脚本路径" % QQ_PUSH
+        )
+    proc = subprocess.run(
+        [sys.executable, QQ_PUSH, text],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+    )
+    out = (proc.stdout or "").strip()
+    err = (proc.stderr or "").strip()
+    if not out.startswith("OK"):
+        raise RuntimeError("qq_push 返回：" + (out or err or "（空）"))
+    return out
 
 
 def main(argv):
