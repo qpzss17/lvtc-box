@@ -32,7 +32,16 @@ jobs:
           test -f LVTCBox/web/style.css
 
       - name: 安装 XcodeGen
-        run: brew install xcodegen
+        # 直接下官方 release 包（通用二进制），不走 brew，避免 brew 更新卡住
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 120 -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-src"
+          mkdir -p "$RUNNER_TEMP/xcodegen"
+          PREFIX="$RUNNER_TEMP/xcodegen" bash "$RUNNER_TEMP/xcodegen-src/xcodegen/install.sh"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version
 
       - name: 生成 Xcode 工程
         run: xcodegen generate
