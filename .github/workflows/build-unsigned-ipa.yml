@@ -12,7 +12,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -74,7 +78,7 @@ jobs:
       - name: 上传 IPA
         uses: actions/upload-artifact@v4
         with:
-          name: lvtc-box-unsigned-ipa
+          name: lvtc-box-unsigned-ipa-${{ matrix.runner }}
           path: build/LVTCBox-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
