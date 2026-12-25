@@ -8,7 +8,7 @@ struct LVTCBoxApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(router)
-                .preferredColorScheme(.light)
+                .preferredColorScheme(.dark)
         }
     }
 }
@@ -28,10 +28,16 @@ struct ContentView: View {
     @EnvironmentObject private var router: AppRouter
 
     var body: some View {
-        WebView()
-            .ignoresSafeArea(.container, edges: .bottom)
-            .sheet(item: $router.webPage) { page in
-                WebSheetView(page: page)
-            }
+        ZStack {
+            // 深色底铺满整屏（含状态栏 / 底部安全区），避免顶部露出白条
+            Color(red: 0.027, green: 0.078, blue: 0.129)
+                .ignoresSafeArea()
+            // 网页铺满整屏，安全区交给 CSS 的 env(safe-area-inset-*) 处理
+            WebView()
+                .ignoresSafeArea()
+        }
+        .sheet(item: $router.webPage) { page in
+            WebSheetView(page: page)
+        }
     }
 }
